@@ -1,40 +1,158 @@
 <!DOCTYPE html>
 <html>
 <head>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<title>Add Fee Payment</title>
+
+<link
+href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+rel="stylesheet">
+
+<style>
+
+body{
+background:#f4f6f9;
+font-family:Arial;
+}
+
+.main-box{
+width:500px;
+margin:40px auto;
+background:white;
+padding:30px;
+border-radius:15px;
+box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+h2{
+text-align:center;
+margin-bottom:25px;
+font-weight:bold;
+color:#333;
+}
+
+.form-control{
+height:42px;
+border-radius:8px;
+}
+
+.btn{
+border-radius:8px;
+padding:10px 20px;
+font-weight:bold;
+}
+
+</style>
 
 <script>
+
 function validateForm(){
-let amt=document.forms["f"]["amount"].value;
-if(amt<0){
-alert("Amount cannot be negative!");
+
+let amount =
+document.forms["feeForm"]["amount"].value;
+
+if(amount < 0){
+
+alert("Negative Amount Not Allowed");
+
 return false;
 }
+
+return true;
 }
+
 </script>
+
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container mt-5">
-<h2>Add Fee</h2>
+<div class="main-box">
 
-<form name="f" action="AddFeePaymentServlet" method="post" onsubmit="return validateForm()">
+<h2>Add Fee Payment</h2>
 
-<input class="form-control mb-2" type="number" name="studentID" placeholder="Student ID" required>
+<form
+name="feeForm"
+action="AddFeePaymentServlet"
+method="post"
+onsubmit="return validateForm()">
 
-<input class="form-control mb-2" type="text" name="studentName" placeholder="Student Name" required>
+<div class="mb-3">
 
-<input class="form-control mb-2" type="date" name="paymentDate" required>
+<label>Student ID</label>
 
-<input class="form-control mb-2" type="number" step="0.01" name="amount" placeholder="Amount" required>
+<input
+type="number"
+name="studentID"
+class="form-control"
+required>
 
-<select class="form-control mb-2" name="status">
+</div>
+
+<div class="mb-3">
+
+<label>Student Name</label>
+
+<input
+type="text"
+name="studentName"
+class="form-control"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Payment Date</label>
+
+<input
+type="date"
+name="paymentDate"
+class="form-control"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Amount</label>
+
+<input
+type="number"
+step="0.01"
+name="amount"
+class="form-control"
+required>
+
+</div>
+
+<div class="mb-4">
+
+<label>Status</label>
+
+<select
+name="status"
+class="form-control">
+
 <option>Paid</option>
 <option>Overdue</option>
+
 </select>
 
-<button class="btn btn-primary">Add</button>
+</div>
+
+<div class="d-flex gap-2">
+
+<button class="btn btn-primary">
+Add Payment
+</button>
+
+<a href="index.jsp"
+class="btn btn-secondary">
+Back
+</a>
+
+</div>
 
 </form>
 

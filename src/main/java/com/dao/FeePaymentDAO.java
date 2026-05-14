@@ -3,162 +3,256 @@ package com.dao;
 import com.model.FeePayment;
 
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class FeePaymentDAO {
 
-    private Connection con;
+Connection con;
 
-    // 🔗 DB Connection
-    public FeePaymentDAO() throws Exception {
-        Class.forName("com.mysql.cj.jdbc.Driver");
-        con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/college_fee",
-                "root",
-                "root"
-        );
-    }
+// DATABASE CONNECTION
 
-    // ➕ ADD
-    public void addFee(FeePayment f) throws Exception {
+public FeePaymentDAO() throws Exception {
 
-        if (f.getAmount() < 0)
-            throw new Exception("Amount cannot be negative");
+Class.forName("com.mysql.cj.jdbc.Driver");
 
-        PreparedStatement ps = con.prepareStatement(
-                "INSERT INTO FeePayments(StudentID,StudentName,PaymentDate,Amount,Status) VALUES(?,?,?,?,?)"
-        );
+con = DriverManager.getConnection(
+"jdbc:mysql://localhost:3306/college_fee",
+"root",
+"root"
+);
 
-        ps.setInt(1, f.getStudentID());
-        ps.setString(2, f.getStudentName());
-        ps.setDate(3, f.getPaymentDate());
-        ps.setDouble(4, f.getAmount());
-        ps.setString(5, f.getStatus());
+}
 
-        ps.executeUpdate();
-    }
+// ADD FEE
 
-    // 📋 GET ALL
-    public List<FeePayment> getAll() throws Exception {
+public void addFee(FeePayment f)
+throws Exception {
 
-        List<FeePayment> list = new ArrayList<>();
-        Statement st = con.createStatement();
-        ResultSet rs = st.executeQuery("SELECT * FROM FeePayments");
+PreparedStatement ps =
+con.prepareStatement(
 
-        while (rs.next()) {
-            list.add(new FeePayment(
-                    rs.getInt("PaymentID"),
-                    rs.getInt("StudentID"),
-                    rs.getString("StudentName"),
-                    rs.getDate("PaymentDate"),
-                    rs.getDouble("Amount"),
-                    rs.getString("Status")
-            ));
-        }
-        return list;
-    }
+"INSERT INTO FeePayments(StudentID,StudentName,PaymentDate,Amount,Status) VALUES(?,?,?,?,?)"
 
-    // 🔍 GET BY ID
-    public FeePayment getById(int id) throws Exception {
+);
 
-        PreparedStatement ps = con.prepareStatement(
-                "SELECT * FROM FeePayments WHERE PaymentID=?"
-        );
-        ps.setInt(1, id);
+ps.setInt(1, f.getStudentID());
+ps.setString(2, f.getStudentName());
+ps.setDate(3, f.getPaymentDate());
+ps.setDouble(4, f.getAmount());
+ps.setString(5, f.getStatus());
 
-        ResultSet rs = ps.executeQuery();
+ps.executeUpdate();
 
-        if (rs.next()) {
-            return new FeePayment(
-                    rs.getInt("PaymentID"),
-                    rs.getInt("StudentID"),
-                    rs.getString("StudentName"),
-                    rs.getDate("PaymentDate"),
-                    rs.getDouble("Amount"),
-                    rs.getString("Status")
-            );
-        }
-        return null;
-    }
+}
 
-    // ❌ DELETE
-    public void delete(int id) throws Exception {
+// GET ALL PAYMENTS
 
-        PreparedStatement ps = con.prepareStatement(
-                "DELETE FROM FeePayments WHERE PaymentID=?"
-        );
-        ps.setInt(1, id);
-        ps.executeUpdate();
-    }
+public List<FeePayment> getAll()
+throws Exception {
 
-    // ✏️ UPDATE
-    public void update(int id, String name, double amt, String status) throws Exception {
+List<FeePayment> list =
+new ArrayList<>();
 
-        if (amt < 0)
-            throw new Exception("Negative amount not allowed");
+Statement st =
+con.createStatement();
 
-        PreparedStatement ps = con.prepareStatement(
-                "UPDATE FeePayments SET StudentName=?, Amount=?, Status=? WHERE PaymentID=?"
-        );
+ResultSet rs =
+st.executeQuery(
+"SELECT * FROM FeePayments"
+);
 
-        ps.setString(1, name);
-        ps.setDouble(2, amt);
-        ps.setString(3, status);
-        ps.setInt(4, id);
+while(rs.next()){
 
-        ps.executeUpdate();
-    }
+list.add(
 
-    // 🚨 OVERDUE REPORT
-    public List<FeePayment> getOverdue() throws Exception {
+new FeePayment(
 
-        List<FeePayment> list = new ArrayList<>();
+rs.getInt("PaymentID"),
+rs.getInt("StudentID"),
+rs.getString("StudentName"),
+rs.getDate("PaymentDate"),
+rs.getDouble("Amount"),
+rs.getString("Status")
 
-        PreparedStatement ps = con.prepareStatement(
-                "SELECT * FROM FeePayments WHERE Status='Overdue'"
-        );
+)
 
-        ResultSet rs = ps.executeQuery();
+);
 
-        while (rs.next()) {
-            list.add(new FeePayment(
-                    rs.getInt("PaymentID"),
-                    rs.getInt("StudentID"),
-                    rs.getString("StudentName"),
-                    rs.getDate("PaymentDate"),
-                    rs.getDouble("Amount"),
-                    rs.getString("Status")
-            ));
-        }
-        return list;
-    }
+}
 
-    // 📅 DATE RANGE REPORT (FIXED)
-    public List<FeePayment> getByDate(String from, String to) throws Exception {
+return list;
 
-        List<FeePayment> list = new ArrayList<>();
+}
 
-        PreparedStatement ps = con.prepareStatement(
-                "SELECT * FROM FeePayments WHERE PaymentDate BETWEEN ? AND ?"
-        );
+// GET BY STUDENT ID
 
-        // ✅ Convert String → SQL Date
-        ps.setDate(1, Date.valueOf(from));
-        ps.setDate(2, Date.valueOf(to));
+public FeePayment getByStudentID(int sid)
+throws Exception {
 
-        ResultSet rs = ps.executeQuery();
+PreparedStatement ps =
+con.prepareStatement(
 
-        while (rs.next()) {
-            list.add(new FeePayment(
-                    rs.getInt("PaymentID"),
-                    rs.getInt("StudentID"),
-                    rs.getString("StudentName"),
-                    rs.getDate("PaymentDate"),
-                    rs.getDouble("Amount"),
-                    rs.getString("Status")
-            ));
-        }
-        return list;
-    }
+"SELECT * FROM FeePayments WHERE StudentID=?"
+
+);
+
+ps.setInt(1, sid);
+
+ResultSet rs =
+ps.executeQuery();
+
+if(rs.next()){
+
+return new FeePayment(
+
+rs.getInt("PaymentID"),
+rs.getInt("StudentID"),
+rs.getString("StudentName"),
+rs.getDate("PaymentDate"),
+rs.getDouble("Amount"),
+rs.getString("Status")
+
+);
+
+}
+
+return null;
+
+}
+
+// UPDATE PAYMENT
+
+public void update(
+int id,
+String name,
+double amt,
+String status)
+
+throws Exception {
+
+PreparedStatement ps =
+con.prepareStatement(
+
+"UPDATE FeePayments SET StudentName=?, Amount=?, Status=? WHERE PaymentID=?"
+
+);
+
+ps.setString(1, name);
+ps.setDouble(2, amt);
+ps.setString(3, status);
+ps.setInt(4, id);
+
+ps.executeUpdate();
+
+}
+
+// DELETE USING STUDENT ID
+
+public void deleteByStudentID(int sid)
+throws Exception {
+
+PreparedStatement ps =
+con.prepareStatement(
+
+"DELETE FROM FeePayments WHERE StudentID=?"
+
+);
+
+ps.setInt(1, sid);
+
+ps.executeUpdate();
+
+}
+
+// GET OVERDUE PAYMENTS
+
+public List<FeePayment> getOverdue()
+throws Exception {
+
+List<FeePayment> list =
+new ArrayList<>();
+
+PreparedStatement ps =
+con.prepareStatement(
+
+"SELECT * FROM FeePayments WHERE Status='Overdue'"
+
+);
+
+ResultSet rs =
+ps.executeQuery();
+
+while(rs.next()){
+
+list.add(
+
+new FeePayment(
+
+rs.getInt("PaymentID"),
+rs.getInt("StudentID"),
+rs.getString("StudentName"),
+rs.getDate("PaymentDate"),
+rs.getDouble("Amount"),
+rs.getString("Status")
+
+)
+
+);
+
+}
+
+return list;
+
+}
+
+// GET PAYMENTS BETWEEN DATES
+
+public List<FeePayment> getByDate(
+String from,
+String to)
+
+throws Exception {
+
+List<FeePayment> list =
+new ArrayList<>();
+
+PreparedStatement ps =
+con.prepareStatement(
+
+"SELECT * FROM FeePayments WHERE PaymentDate BETWEEN ? AND ?"
+
+);
+
+ps.setDate(1,
+java.sql.Date.valueOf(from));
+
+ps.setDate(2,
+java.sql.Date.valueOf(to));
+
+ResultSet rs =
+ps.executeQuery();
+
+while(rs.next()){
+
+list.add(
+
+new FeePayment(
+
+rs.getInt("PaymentID"),
+rs.getInt("StudentID"),
+rs.getString("StudentName"),
+rs.getDate("PaymentDate"),
+rs.getDouble("Amount"),
+rs.getString("Status")
+
+)
+
+);
+
+}
+
+return list;
+
+}
+
 }

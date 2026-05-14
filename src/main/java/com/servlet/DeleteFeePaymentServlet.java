@@ -1,41 +1,45 @@
 package com.servlet;
 
 import com.dao.FeePaymentDAO;
-import com.model.FeePayment;
 
-import javax.servlet.*;
+import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
+
 import java.io.IOException;
 
 @WebServlet("/DeleteFeePaymentServlet")
-public class DeleteFeePaymentServlet extends HttpServlet {
 
-    protected void doPost(HttpServletRequest req, HttpServletResponse res)
-            throws ServletException, IOException {
+public class DeleteFeePaymentServlet
+extends HttpServlet {
 
-        try {
-            int id = Integer.parseInt(req.getParameter("paymentID"));
+protected void doPost(
+HttpServletRequest req,
+HttpServletResponse res)
 
-            FeePaymentDAO dao = new FeePaymentDAO();
+throws ServletException, IOException {
 
-            // 🔹 GET BEFORE DELETE
-            FeePayment deleted = dao.getById(id);
+try {
 
-            if (deleted == null) {
-                res.getWriter().println("<h3>Record Not Found!</h3>");
-                return;
-            }
+int studentID =
+Integer.parseInt(
+req.getParameter("studentID"));
 
-            // 🔹 DELETE
-            dao.delete(id);
+FeePaymentDAO dao =
+new FeePaymentDAO();
 
-            // 🔹 FORWARD DATA
-            req.setAttribute("data", deleted);
-            req.getRequestDispatcher("delete_success.jsp").forward(req, res);
+dao.deleteByStudentID(studentID);
 
-        } catch (Exception e) {
-            res.getWriter().println(e.getMessage());
-        }
-    }
+res.sendRedirect(
+"DisplayFeePaymentsServlet");
+
+}
+catch(Exception e){
+
+res.getWriter().println(e);
+
+}
+
+}
+
 }
